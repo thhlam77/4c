@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Trắc Nghiệm Pháp Luật Đại Cương (100 Câu - 4 Chương)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warning: #d97706;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 60px;
+    }
+
+    /* Top Sticky Header - Clean, compact, non-overlapping */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .brand span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-pill.correct { color: var(--success); background: var(--success-bg); border-color: var(--success-border); }
+    .stat-pill.wrong { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-border); }
+    .stat-pill.score { color: var(--primary); background: var(--primary-soft); border-color: #bfdbfe; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #15803d; }
+
+    /* Controls / Filters Bar */
+    .controls-wrapper {
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+    }
+
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 500;
+      outline: none;
+    }
+    select:focus { border-color: var(--primary); }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    /* Main Grid Layout: Questions on left, Map on right (never overlapping!) */
+    .main-layout {
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-nav {
+        order: -1;
+      }
+    }
+
+    .questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 86px;
+      transition: border-color 0.2s;
+    }
+
+    .q-card.answered-correct { border-left: 5px solid var(--success); }
+    .q-card.answered-wrong { border-left: 5px solid var(--danger); }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .q-number {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+
+    .q-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .badge.level-easy { background: #ecfdf5; color: #047857; }
+    .badge.level-med { background: #fffbeb; color: #b45309; }
+    .badge.level-hard { background: #fef2f2; color: #b91c1c; }
+
+    .q-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 14px;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      font-weight: 400;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.45;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #334155;
+      margin-top: 1px;
+    }
+
+    .option-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .option-btn.selected .opt-letter {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+      font-weight: 600;
+    }
+    .option-btn.correct .opt-letter {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+    .option-btn.wrong .opt-letter {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .explanation {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 0.89rem;
+      color: #334155;
+      display: none;
+    }
+
+    .explanation.visible {
+      display: block;
+    }
+
+    .explanation strong {
+      color: #0f172a;
+    }
+
+    /* Sidebar Navigator */
+    .sidebar-nav {
+      position: sticky;
+      top: 82px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 102px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar-nav {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .sidebar-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .nav-item {
+      padding: 6px 0;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      border-color: var(--primary);
+    }
+
+    .nav-item.done-selected {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #93c5fd;
+    }
+
+    .nav-item.done-correct {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .nav-item.done-wrong {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .result-banner {
+      display: none;
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+    }
+
+    .result-banner.visible {
+      display: block;
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-box h2 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .result-box p {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Trắc Nghiệm Ôn Tập 4 Chương (100 Câu)</h1>
+        <span>Đã đảo ngẫu nhiên thứ tự câu hỏi &amp; đáp án A, B, C, D</span>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill">Đã làm: <span id="stat-answered">0</span>/<span id="stat-total">100</span></div>
+        <div class="stat-pill correct">Đúng: <span id="stat-correct">0</span></div>
+        <div class="stat-pill wrong">Sai: <span id="stat-wrong">0</span></div>
+        <div class="stat-pill score">Điểm: <span id="stat-score">0.0</span>/10</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="reshuffleAll()">Đảo lại câu &amp; đáp án</button>
+        <button class="btn-success" onclick="submitAll()">Nộp bài &amp; Chấm điểm</button>
+        <button class="btn-outline" onclick="resetAnswersOnly()">Làm lại</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="result-banner" id="result-banner">
+    <div class="result-box">
+      <div>
+        <h2 id="result-title">Kết quả bài làm</h2>
+        <p id="result-desc"></p>
+      </div>
+      <button class="btn-outline" style="color:#1e3a8a;background:#fff;" onclick="reshuffleAll()">Trộn đề mới &amp; Làm lại</button>
+    </div>
+  </div>
+
+  <div class="controls-wrapper">
+    <div class="controls-card">
+      <div class="filter-group">
+        <label for="filter-chapter">Chương:</label>
+        <select id="filter-chapter" onchange="applyFilters()">
+          <option value="all">Tất cả 4 chương (100 câu)</option>
+          <option value="1">Chương 1: Những vấn đề cơ bản về Nhà nước</option>
+          <option value="2">Chương 2: Những vấn đề cơ bản về Pháp luật</option>
+          <option value="3">Chương 3: Hiến pháp và Quyền con người</option>
+          <option value="4">Chương 4: Pháp luật hành chính và TTHC</option>
+        </select>
+
+        <label for="filter-level">Mức độ:</label>
+        <select id="filter-level" onchange="applyFilters()">
+          <option value="all">Tất cả mức độ</option>
+          <option value="Dễ">Cấp độ Dễ</option>
+          <option value="Trung bình">Cấp độ Trung bình</option>
+          <option value="Khó">Cấp độ Khó</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="instant-mode" checked onchange="toggleMode()" />
+          Hiện đáp án &amp; giải thích ngay khi chọn
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-layout">
+    <section class="questions-list" id="questions-container"></section>
+
+    <aside class="sidebar-nav">
+      <div class="sidebar-title">
+        <span>Danh sách câu hỏi</span>
+        <span id="nav-count" style="color:var(--muted);font-weight:500;">100 câu</span>
+      </div>
+      <div class="nav-grid" id="nav-grid"></div>
+    </aside>
+  </main>
+
+  <script>
+    const RAW_QUESTIONS = [{"id": 1, "chapter": 1, "level": "Dễ", "q": "Học thuyết nào sau đây thuộc nhóm học thuyết phi Macxit về nguồn gốc nhà nước?", "options": ["Thuyết đấu tranh giai cấp.", "Thuyết tâm lý.", "Thuyết kinh tế.", "Thuyết công xã nguyên thủy."], "ans": 1, "exp": "Thuyết tâm lý thuộc nhóm học thuyết phi Mác-xít (cùng thuyết thần quyền, gia trưởng, khế ước xã hội, bạo lực)."}, {"id": 2, "chapter": 1, "level": "Dễ", "q": "Xã hội công xã nguyên thủy vào thời kỳ cuối đã trải qua mấy lần phân công lao động xã hội?", "options": ["Một lần.", "Hai lần.", "Ba lần.", "Bốn lần."], "ans": 2, "exp": "Cuối thời kỳ công xã nguyên thủy đã trải qua 3 lần phân công lao động xã hội lớn."}, {"id": 3, "chapter": 1, "level": "Dễ", "q": "Theo khái niệm trong tài liệu, Nhà nước là một tổ chức chính trị đại diện cho quyền lợi của giai cấp nào?", "options": ["Toàn thể nhân dân.", "Giai cấp bị trị.", "Giai cấp nắm ưu thế về kinh tế và chính trị trên một vùng lãnh thổ.", "Giai cấp lãnh đạo xã hội."], "ans": 2, "exp": "Nhà nước là tổ chức chính trị đại diện cho quyền lợi của giai cấp nắm ưu thế về kinh tế và chính trị trên một vùng lãnh thổ."}, {"id": 4, "chapter": 1, "level": "Dễ", "q": "Nội dung bản chất của nhà nước bao gồm những tính chất nào?", "options": ["Tính pháp quyền và tính quyền lực.", "Tính tổ chức và tính thống nhất.", "Tính giai cấp và tính xã hội.", "Tính dân chủ và tính nhân văn."], "ans": 2, "exp": "Bản chất nhà nước gồm hai thuộc tính cơ bản: tính giai cấp và tính xã hội."}, {"id": 5, "chapter": 1, "level": "Dễ", "q": "Đặc trưng nào giúp nhận diện rõ hơn về nhà nước và phân biệt nhà nước với tổ chức xã hội khi chưa có nhà nước?", "options": ["Khái niệm nhà nước.", "Bản chất nhà nước.", "Các đặc trưng của nhà nước.", "Chức năng đối nội của nhà nước."], "ans": 2, "exp": "Các đặc trưng cơ bản của nhà nước giúp nhận diện và phân biệt nhà nước với các tổ chức xã hội khác."}, {"id": 6, "chapter": 1, "level": "Dễ", "q": "Khoản thu nào sau đây được nhà nước quy định và tiến hành thu dưới hình thức bắt buộc phải nộp vào ngân sách nhà nước?", "options": ["Phí dịch vụ.", "Lệ phí.", "Khoản đóng góp tự nguyện.", "Thuế."], "ans": 3, "exp": "Thuế là khoản thu bắt buộc do nhà nước quy định và thu để nộp vào ngân sách nhà nước."}, {"id": 7, "chapter": 1, "level": "Dễ", "q": "Hoạt động nào sau đây thuộc chức năng đối nội của nhà nước?", "options": ["Phòng thủ, bảo vệ tổ quốc.", "Chống sự xâm lược từ bên ngoài.", "Mở rộng quan hệ hợp tác với các nước.", "Tổ chức và quản lý kinh tế."], "ans": 3, "exp": "Tổ chức và quản lý kinh tế diễn ra trong phạm vi lãnh thổ quốc gia nên thuộc chức năng đối nội (các phương án còn lại là đối ngoại)."}, {"id": 8, "chapter": 1, "level": "Dễ", "q": "Nước Cộng hòa xã hội chủ nghĩa Việt Nam thuộc hình thức chính thể nào?", "options": ["Chính thể quân chủ tuyệt đối.", "Chính thể quân chủ lập hiến.", "Chính thể cộng hòa.", "Chính thể chuyên chế."], "ans": 2, "exp": "Việt Nam thuộc hình thức chính thể cộng hòa (Cộng hòa dân chủ nhân dân / Cộng hòa XHCN)."}, {"id": 9, "chapter": 1, "level": "Dễ", "q": "Khái niệm \"Hệ thống các cơ quan nhà nước từ trung ương xuống địa phương được tổ chức theo quy định pháp luật để thực hiện các nhiệm vụ và chức năng của nhà nước\" là của:", "options": ["Hệ thống chính trị.", "Bộ máy nhà nước.", "Cơ quan nhà nước.", "Chính phủ."], "ans": 1, "exp": "Đây là định nghĩa chuẩn của Bộ máy nhà nước."}, {"id": 10, "chapter": 2, "level": "Dễ", "q": "Nguyên nhân kinh tế dẫn đến sự ra đời của pháp luật là gì?", "options": ["Sự phân hóa xã hội thành giai cấp.", "Đấu tranh giai cấp.", "Tư hữu về tài sản.", "Nhu cầu quản lý xã hội."], "ans": 2, "exp": "Nguyên nhân kinh tế dẫn đến sự ra đời của nhà nước và pháp luật là chế độ tư hữu về tài sản."}, {"id": 11, "chapter": 2, "level": "Dễ", "q": "Pháp luật là hệ thống các quy tắc xử sự mang tính bắt buộc chung do nhà nước ban hành và bảo đảm thực hiện, thể hiện ý chí của:", "options": ["Toàn xã hội.", "Giai cấp thống trị trong xã hội.", "Giai cấp công nhân và nông dân.", "Tất cả các tầng lớp nhân dân."], "ans": 1, "exp": "Pháp luật trước hết thể hiện ý chí của giai cấp thống trị trong xã hội."}, {"id": 12, "chapter": 2, "level": "Dễ", "q": "Bản chất của pháp luật bao gồm:", "options": ["Tính phổ biến và tính cưỡng chế.", "Tính dân tộc và tính nhân loại.", "Tính giai cấp và tính xã hội.", "Tính tổ chức và tính ý chí."], "ans": 2, "exp": "Tương tự nhà nước, bản chất của pháp luật gồm tính giai cấp và tính xã hội."}, {"id": 13, "chapter": 2, "level": "Dễ", "q": "Đặc trưng nào sau đây là đặc điểm quan trọng để phân biệt pháp luật với các quy phạm xã hội khác?", "options": ["Tính quy phạm phổ biến.", "Tính xác định chặt chẽ về mặt hình thức.", "Tính quyền lực (tính cưỡng chế).", "Tính ý chí của giai cấp thống trị."], "ans": 2, "exp": "Tính quyền lực (tính cưỡng chế nhà nước) là điểm cốt lõi phân biệt pháp luật với đạo đức, tập quán, tín điều tôn giáo."}, {"id": 14, "chapter": 2, "level": "Dễ", "q": "Cấu trúc của quy phạm pháp luật bao gồm những bộ phận nào?", "options": ["Tiền đề, Giả định, Quy định.", "Giả định, Quy định, Chế tài.", "Giả định, Nội dung, Chế tài.", "Nguyên tắc, Nội dung, Hình thức."], "ans": 1, "exp": "Cấu trúc đầy đủ của một quy phạm pháp luật gồm 3 bộ phận: Giả định, Quy định và Chế tài."}, {"id": 15, "chapter": 2, "level": "Dễ", "q": "Hình thức pháp luật chủ yếu ở các nhà nước hiện đại và nước ta là:", "options": ["Tập quán pháp.", "Văn bản quy phạm pháp luật.", "Tiền lệ pháp.", "Học thuyết pháp lý."], "ans": 1, "exp": "Văn bản quy phạm pháp luật là hình thức pháp luật chủ yếu và quan trọng nhất ở Việt Nam."}, {"id": 16, "chapter": 2, "level": "Dễ", "q": "Quan hệ pháp luật là các quan hệ xã hội được các quy phạm pháp luật điều chỉnh, trong đó các bên tham gia có những quyền và nghĩa vụ pháp lý nhất định và được bảo đảm thực hiện bằng gì?", "options": ["Sự thỏa thuận của các bên.", "Sự tự nguyện của các bên.", "Cơ chế đạo đức xã hội.", "Quyền lực của nhà nước."], "ans": 3, "exp": "Quyền và nghĩa vụ pháp lý trong quan hệ pháp luật được bảo đảm thực hiện bằng quyền lực nhà nước."}, {"id": 17, "chapter": 2, "level": "Dễ", "q": "Thành phần của quan hệ pháp luật bao gồm:", "options": ["Chủ thể, Sự kiện pháp lý, Khách thể.", "Giả định, Quy định, Chế tài.", "Chủ thể, Nội dung, Khách thể.", "Năng lực pháp luật, Năng lực hành vi, Nội dung."], "ans": 2, "exp": "Cấu thành của quan hệ pháp luật gồm 3 yếu tố: Chủ thể, Nội dung (quyền và nghĩa vụ pháp lý) và Khách thể."}, {"id": 18, "chapter": 2, "level": "Dễ", "q": "Vi phạm pháp luật là hành vi trái pháp luật, có lỗi của chủ thể có năng lực trách nhiệm pháp lý thực hiện, xâm phạm hoặc đe dọa xâm phạm đến:", "options": ["Các quan hệ kinh tế.", "Các quan hệ đạo đức xã hội.", "Các quan hệ xã hội được nhà nước bảo vệ.", "Các quan hệ quốc tế."], "ans": 2, "exp": "Vi phạm pháp luật xâm phạm hoặc đe dọa xâm phạm đến các quan hệ xã hội được pháp luật điều chỉnh và nhà nước bảo vệ."}, {"id": 19, "chapter": 3, "level": "Dễ", "q": "Đặc trưng nào sau đây không được nhắc đến là đặc trưng của Hiến pháp trong tài liệu?", "options": ["Hiến pháp là luật cơ bản.", "Hiến pháp là luật tổ chức.", "Hiến pháp là văn bản có hiệu lực pháp lý tối cao.", "Hiến pháp là luật về kinh tế."], "ans": 3, "exp": "Hiến pháp là luật cơ bản, luật tổ chức, luật bảo vệ quyền con người và có hiệu lực pháp lý tối cao; không phải luật chuyên ngành về kinh tế."}, {"id": 20, "chapter": 3, "level": "Dễ", "q": "Việt Nam đã ban hành tổng cộng bao nhiêu bản Hiến pháp?", "options": ["3 bản.", "4 bản.", "5 bản.", "6 bản."], "ans": 2, "exp": "Việt Nam đã ban hành 5 bản Hiến pháp vào các năm: 1946, 1959, 1980, 1992 và 2013."}, {"id": 21, "chapter": 3, "level": "Dễ", "q": "Hiến pháp hiện hành của nước CHXHCN Việt Nam được ban hành vào năm nào?", "options": ["1959.", "1980.", "1992.", "2013."], "ans": 3, "exp": "Hiến pháp hiện hành là Hiến pháp năm 2013 (được Quốc hội khóa XIII thông qua ngày 28/11/2013)."}, {"id": 22, "chapter": 3, "level": "Dễ", "q": "Ở Việt Nam, chủ thể nào có thẩm quyền ban hành, sửa đổi, bổ sung Hiến pháp?", "options": ["Chủ tịch nước.", "Chính phủ.", "Quốc hội.", "Hội đồng nhân dân tối cao."], "ans": 2, "exp": "Theo Điều 69 Hiến pháp 2013, Quốc hội là cơ quan duy nhất có quyền lập hiến (làm Hiến pháp và sửa đổi Hiến pháp)."}, {"id": 23, "chapter": 3, "level": "Dễ", "q": "Nội dung về Quyền con người, quyền, nghĩa vụ cơ bản của công dân được quy định tại Chương mấy của Hiến pháp năm 2013?", "options": ["Chương I.", "Chương II.", "Chương III.", "Chương V."], "ans": 1, "exp": "Chương II Hiến pháp 2013 (từ Điều 14 đến Điều 49) quy định về Quyền con người, quyền và nghĩa vụ cơ bản của công dân."}, {"id": 24, "chapter": 3, "level": "Dễ", "q": "Theo Hiến pháp năm 2013, nền kinh tế Việt Nam được xác định là nền kinh tế nào?", "options": ["Nền kinh tế thị trường tự do.", "Nền kinh tế kế hoạch hóa tập trung.", "Nền kinh tế thị trường định hướng XHCN.", "Nền kinh tế hỗn hợp."], "ans": 2, "exp": "Điều 51 Hiến pháp 2013 khẳng định nền kinh tế Việt Nam là nền kinh tế thị trường định hướng xã hội chủ nghĩa."}, {"id": 25, "chapter": 3, "level": "Dễ", "q": "Đặc trưng nào sau đây là của quyền con người?", "options": ["Tính thay đổi theo thời gian.", "Tính bị hạn chế bởi điều kiện kinh tế.", "Tính được Nhà nước ban phát.", "Tính không thể phân chia (Indivisibility)."], "ans": 3, "exp": "Quyền con người có 4 đặc trưng: tính phổ biến, tính không thể tước bỏ, tính không thể phân chia và tính liên hệ, phụ thuộc lẫn nhau."}, {"id": 26, "chapter": 3, "level": "Dễ", "q": "Quyền công dân là gì?", "options": ["Các quyền tự nhiên, bẩm sinh, vốn có của con người.", "Yêu cầu bắt buộc của Nhà nước về việc công dân phải thực hiện những hành vi nhất định.", "Khả năng của cá nhân tự mình xác lập, thực hiện quyền, nghĩa vụ dân sự.", "Khả năng của công dân được thực hiện những hành vi nhất định mà pháp luật không cấm theo ý chí, nhận thức và sự lựa chọn của mình."], "ans": 3, "exp": "Quyền công dân là khả năng của công dân được thực hiện những hành vi nhất định mà pháp luật không cấm theo ý chí, nhận thức và sự lựa chọn của mình."}, {"id": 27, "chapter": 3, "level": "Dễ", "q": "Triết gia phương Đông nào có tư tưởng nổi bật về \"dân là tối quan trọng, tiếp đó là xã tắc, cuối cùng mới là người cai trị\"?", "options": ["Khổng Tử.", "Hàn Phi.", "Tuân Tử.", "Mạnh Tử."], "ans": 3, "exp": "Đây là câu nói nổi tiếng của Mạnh Tử: \"Dân vi quý, xã tắc thứ chi, quân vi khinh\"."}, {"id": 28, "chapter": 3, "level": "Dễ", "q": "Văn kiện quốc tế nào về quyền con người được Đại hội đồng Liên hợp quốc thông qua vào năm 1948?", "options": ["Hiến chương Liên hợp quốc.", "Tuyên ngôn Độc lập của Mỹ.", "Công ước quốc tế về các quyền dân sự và chính trị.", "Tuyên ngôn thế giới về quyền con người (UDHR)."], "ans": 3, "exp": "Tuyên ngôn thế giới về quyền con người (UDHR) được Đại hội đồng LHQ thông qua ngày 10/12/1948."}, {"id": 29, "chapter": 4, "level": "Dễ", "q": "Đối tượng điều chỉnh của luật hành chính Việt Nam là những quan hệ nào?", "options": ["Quan hệ pháp luật hình sự.", "Quan hệ pháp luật dân sự.", "Quan hệ pháp luật hành chính.", "Quan hệ pháp luật lao động."], "ans": 2, "exp": "Đối tượng điều chỉnh của Luật Hành chính là các quan hệ xã hội phát sinh trong hoạt động quản lý hành chính nhà nước (quan hệ pháp luật hành chính)."}, {"id": 30, "chapter": 4, "level": "Dễ", "q": "Phương pháp điều chỉnh của Luật Hành chính là phương pháp nào?", "options": ["Phương pháp thỏa thuận.", "Phương pháp bình đẳng, tự do ý chí.", "Phương pháp mệnh lệnh hành chính.", "Phương pháp xác lập nguyên tắc chung."], "ans": 2, "exp": "Phương pháp điều chỉnh đặc trưng của Luật Hành chính là phương pháp mệnh lệnh hành chính (quyền uy - phục tùng)."}, {"id": 31, "chapter": 4, "level": "Dễ", "q": "Khách thể của vi phạm hành chính (VPHC) là hành vi xâm hại đến yếu tố nào sau đây?", "options": ["Quyền lợi cá nhân.", "Quan hệ hôn nhân và gia đình.", "Trật tự quản lý hành chính nhà nước đã được pháp luật hành chính quy định và bảo vệ.", "Quyền sở hữu trí tuệ."], "ans": 2, "exp": "Khách thể của VPHC là trật tự quản lý hành chính nhà nước được pháp luật bảo vệ."}, {"id": 32, "chapter": 4, "level": "Dễ", "q": "Xử phạt vi phạm hành chính là việc người có thẩm quyền xử phạt áp dụng hình thức xử phạt và biện pháp nào sau đây?", "options": ["Truy cứu trách nhiệm hình sự.", "Buộc thôi việc.", "Bồi thường thiệt hại.", "Biện pháp khắc phục hậu quả."], "ans": 3, "exp": "Theo Khoản 2 Điều 2 Luật XLVPHC, xử phạt VPHC bao gồm áp dụng hình thức xử phạt và biện pháp khắc phục hậu quả."}, {"id": 33, "chapter": 4, "level": "Dễ", "q": "Theo khái niệm trong tài liệu, Tham nhũng là hành vi của người có chức vụ, quyền hạn đã lợi dụng chức vụ, quyền hạn đó vì mục đích gì?", "options": ["Vì lợi ích chung của Nhà nước.", "Vì mục tiêu phát triển kinh tế.", "Vì bảo vệ quyền lợi hợp pháp của mình.", "Vì vụ lợi (nhằm đạt được lợi ích vật chất hoặc phi vật chất không chính đáng)."], "ans": 3, "exp": "Theo Khoản 1 Điều 3 Luật Phòng, chống tham nhũng 2018, tham nhũng là hành vi lợi dụng chức vụ, quyền hạn vì vụ lợi."}, {"id": 34, "chapter": 4, "level": "Dễ", "q": "Chủ thể nào sau đây có quyền khởi kiện vụ án hành chính?", "options": ["Chỉ có cá nhân.", "Chỉ có cơ quan, tổ chức.", "Chỉ có cán bộ công chức.", "Cá nhân, cơ quan, tổ chức."], "ans": 3, "exp": "Theo Điều 115 Luật TTHC 2015, cá nhân, cơ quan, tổ chức có quyền khởi kiện vụ án hành chính để bảo vệ quyền và lợi ích hợp pháp của mình."}, {"id": 35, "chapter": 4, "level": "Dễ", "q": "Các giai đoạn giải quyết vụ án hành chính bao gồm:", "options": ["Điều tra, Xét xử.", "Thụ lý vụ án, Điều tra, Xét xử sơ thẩm, Phúc thẩm.", "Thụ lý vụ án, Xét xử sơ thẩm, Xét xử phúc thẩm, Giám đốc thẩm, tái thẩm, xem lại quyết định của HĐTP TANDTC.", "Thụ lý vụ án, Xét xử sơ thẩm, Xét xử phúc thẩm."], "ans": 2, "exp": "Tố tụng hành chính không có giai đoạn 'Điều tra'; quy trình đầy đủ gồm thụ lý, sơ thẩm, phúc thẩm, giám đốc thẩm/tái thẩm và thủ tục đặc biệt xem lại quyết định của HĐTP TANDTC."}, {"id": 36, "chapter": 1, "level": "Trung bình", "q": "Lần phân công lao động xã hội thứ nhất trong xã hội công xã nguyên thủy là gì?", "options": ["Thủ công nghiệp tách khỏi nông nghiệp.", "Buôn bán phát triển và thương nghiệp xuất hiện.", "Nghề chăn nuôi phát triển mạnh đã tách ra khỏi trồng trọt.", "Xã hội phân chia giai cấp."], "ans": 2, "exp": "Lần 1: Chăn nuôi tách khỏi trồng trọt; Lần 2: Thủ công nghiệp tách khỏi nông nghiệp; Lần 3: Thương nghiệp ra đời."}, {"id": 37, "chapter": 1, "level": "Trung bình", "q": "Biểu hiện nào sau đây thể hiện tính giai cấp của nhà nước?", "options": ["Nhà nước là đại diện chính thức của toàn xã hội.", "Nhà nước thiết lập quyền lực chung để giải quyết các công việc chung.", "Nhà nước là công cụ của giai cấp thống trị để bảo vệ quyền lực của mình.", "Nhà nước sinh ra từ xã hội để duy trì, quản lý xã hội."], "ans": 2, "exp": "Tính giai cấp thể hiện ở việc nhà nước là bộ máy cưỡng chế đặc biệt nằm trong tay giai cấp thống trị để bảo vệ địa vị và lợi ích của giai cấp mình."}, {"id": 38, "chapter": 1, "level": "Trung bình", "q": "Đặc trưng nào của nhà nước thể hiện khả năng sử dụng sức mạnh vũ lực bằng lực lượng quân đội, cảnh sát hay lực lượng vũ trang?", "options": ["Nhà nước ban hành pháp luật.", "Nhà nước có chủ quyền quốc gia.", "Nhà nước thiết lập quyền lực công cộng đặc biệt tách rời khỏi xã hội.", "Nhà nước phân chia dân cư theo đơn vị hành chính lãnh thổ."], "ans": 2, "exp": "Đặc trưng thiết lập quyền lực công cộng đặc biệt tách rời khỏi xã hội thể hiện qua lớp người chuyên làm nghề quản lý và bộ máy cưỡng chế (quân đội, cảnh sát, nhà tù)."}, {"id": 39, "chapter": 1, "level": "Trung bình", "q": "Chức năng đối ngoại của nhà nước là gì?", "options": ["Tổ chức và quản lý kinh tế trong nước.", "Bảo đảm an ninh chính trị, bảo vệ trật tự an toàn xã hội.", "Hoạt động thể hiện vai trò của nhà nước trong quan hệ với các nước và các dân tộc khác.", "Bảo vệ các quyền tự do, dân chủ của nhân dân."], "ans": 2, "exp": "Chức năng đối ngoại là phương diện hoạt động cơ bản của nhà nước trong quan hệ với các quốc gia, dân tộc và tổ chức quốc tế khác."}, {"id": 40, "chapter": 1, "level": "Trung bình", "q": "Hình thức nhà nước được xem xét dưới ba khía cạnh nào?", "options": ["Hình thức chính thể, hình thức kinh tế, hình thức văn hóa.", "Hình thức đối nội, hình thức đối ngoại và hình thức cơ cấu.", "Hình thức chính thể, hình thức cấu trúc và chế độ chính trị.", "Hình thức cộng hòa, hình thức quân chủ và hình thức đơn nhất."], "ans": 2, "exp": "Hình thức nhà nước bao gồm 3 yếu tố: Hình thức chính thể, Hình thức cấu trúc nhà nước và Chế độ chính trị."}, {"id": 41, "chapter": 1, "level": "Trung bình", "q": "Trong chính thể cộng hòa, quyền lực tối cao của nhà nước được thực hiện bởi những cơ quan nào?", "options": ["Người đứng đầu nhà nước theo nguyên tắc thừa kế.", "Một người đứng đầu nhà nước có quyền lực vô hạn.", "Cơ quan đại diện được bầu ra trong một thời hạn nhất định.", "Tầng lớp quý tộc nắm quyền bầu cử."], "ans": 2, "exp": "Trong chính thể cộng hòa, quyền lực tối cao thuộc về một hoặc một số cơ quan đại diện được bầu ra theo nhiệm kỳ."}, {"id": 42, "chapter": 1, "level": "Trung bình", "q": "Hình thức chính thể cộng hòa nào mà quyền bầu cử chỉ dành cho các tầng lớp quý tộc?", "options": ["Chính thể quân chủ lập hiến.", "Chính thể cộng hòa dân chủ.", "Chính thể cộng hòa quý tộc.", "Chính thể cộng hòa bán tổng thống."], "ans": 2, "exp": "Cộng hòa quý tộc là hình thức chính thể mà quyền bầu cử cơ quan đại diện tối cao chỉ thuộc về tầng lớp quý tộc."}, {"id": 43, "chapter": 1, "level": "Trung bình", "q": "Đặc điểm nào sau đây là của Nhà nước đơn nhất?", "options": ["Là nhà nước liên hợp nhiều nhà nước.", "Có hai hệ thống pháp luật áp dụng song song.", "Quyền lực nhà nước được phân chia cho các bang.", "Có một hệ thống pháp luật chung và cơ quan quyền lực, quản lý, xét xử tối cao chung cho cả nước."], "ans": 3, "exp": "Nhà nước đơn nhất có chủ quyền chung duy nhất, một Hiến pháp, một hệ thống pháp luật và một hệ thống cơ quan nhà nước thống nhất từ trung ương đến địa phương."}, {"id": 44, "chapter": 1, "level": "Trung bình", "q": "Hệ thống chính trị ở nước Cộng hòa xã hội chủ nghĩa Việt Nam vận hành theo cơ chế nào?", "options": ["Nhân dân làm chủ, Nhà nước quản lý, Đảng giám sát.", "Nhà nước lãnh đạo, Đảng quản lý, Nhân dân làm chủ.", "Đảng lãnh đạo, Nhà nước quản lý, Nhân dân làm chủ.", "Quốc hội lãnh đạo, Chính phủ quản lý, Nhân dân làm chủ."], "ans": 2, "exp": "Cơ chế vận hành của hệ thống chính trị Việt Nam là: Đảng lãnh đạo, Nhà nước quản lý, Nhân dân làm chủ."}, {"id": 45, "chapter": 2, "level": "Trung bình", "q": "Nguyên nhân xã hội dẫn đến sự ra đời của pháp luật là gì?", "options": ["Tư hữu về tài sản.", "Nhu cầu quản lý xã hội.", "Sự phân hóa xã hội thành giai cấp và đấu tranh giai cấp.", "Hoạt động sáng tạo pháp luật của nhà nước."], "ans": 2, "exp": "Nguyên nhân kinh tế là tư hữu; nguyên nhân xã hội trực tiếp dẫn đến sự ra đời của nhà nước và pháp luật là sự phân hóa giai cấp và đấu tranh giai cấp."}, {"id": 46, "chapter": 2, "level": "Trung bình", "q": "Pháp luật là công cụ để giai cấp thống trị điều chỉnh các quan hệ xã hội, bảo vệ trước hết là lợi ích của giai cấp thống trị, đây là biểu hiện của:", "options": ["Tính xã hội của pháp luật.", "Tính giai cấp của pháp luật.", "Tính quy phạm phổ biến.", "Tính xác định chặt chẽ về mặt hình thức."], "ans": 1, "exp": "Bảo vệ trước hết địa vị và lợi ích của giai cấp thống trị chính là biểu hiện của tính giai cấp của pháp luật."}, {"id": 47, "chapter": 2, "level": "Trung bình", "q": "Hình thức bên trong của pháp luật bao gồm:", "options": ["Văn bản quy phạm pháp luật, Tập quán pháp, Tiền lệ pháp.", "Quy phạm pháp luật, Chế định pháp luật, Ngành luật.", "Chế định pháp luật, Ngành luật, Hình thức bên ngoài.", "Giả định, Quy định, Chế tài."], "ans": 1, "exp": "Hình thức bên trong (cấu trúc hệ thống pháp luật) gồm: Quy phạm pháp luật, Chế định pháp luật và Ngành luật (còn tập quán pháp, tiền lệ pháp, VBQPPL là hình thức bên ngoài)."}, {"id": 48, "chapter": 2, "level": "Trung bình", "q": "Bộ phận Giả định của quy phạm pháp luật trả lời cho câu hỏi nào?", "options": ["Chủ thể sẽ phải xử sự như thế nào?", "Nếu chủ thể không thực hiện đúng yêu cầu thì phải gánh chịu hậu quả gì?", "Hành vi nào không được thực hiện, bị cấm?", "Cá nhân nào, tổ chức nào? Trong những điều kiện, hoàn cảnh nào?"], "ans": 3, "exp": "Giả định xác định đối tượng và hoàn cảnh tác động của quy phạm, trả lời câu hỏi: Ai? Khi nào? Trong điều kiện, hoàn cảnh nào?"}, {"id": 49, "chapter": 2, "level": "Trung bình", "q": "Khái niệm \"Nhóm các quy phạm pháp luật có đặc điểm chung giống nhau nhằm điều chỉnh một nhóm quan hệ xã hội tương ứng\" là của:", "options": ["Quy phạm pháp luật.", "Ngành luật.", "Chế định pháp luật.", "Hệ thống pháp luật."], "ans": 2, "exp": "Chế định pháp luật là nhóm các quy phạm pháp luật có đặc điểm chung giống nhau điều chỉnh một nhóm quan hệ xã hội tương ứng."}, {"id": 50, "chapter": 2, "level": "Trung bình", "q": "Hai căn cứ chủ yếu để phân định các ngành luật là:", "options": ["Nguồn gốc và đặc trưng của pháp luật.", "Tính giai cấp và tính xã hội của ngành luật.", "Đối tượng điều chỉnh và Phương pháp điều chỉnh của ngành luật.", "Hình thức bên trong và hình thức bên ngoài của pháp luật."], "ans": 2, "exp": "Hai tiêu chí cơ bản để phân định các ngành luật trong hệ thống pháp luật là Đối tượng điều chỉnh và Phương pháp điều chỉnh."}, {"id": 51, "chapter": 2, "level": "Trung bình", "q": "Hình thức pháp luật nào là những bản án, quyết định của chủ thể có thẩm quyền khi giải quyết các vụ việc cụ thể, được nhà nước thừa nhận như là khuôn mẫu để giải quyết các vụ việc khác tương tự?", "options": ["Văn bản quy phạm pháp luật.", "Tập quán pháp.", "Tiền lệ pháp.", "Luật tự nhiên."], "ans": 2, "exp": "Tiền lệ pháp (án lệ) là các bản án, quyết định giải quyết vụ việc cụ thể của tòa án/cơ quan hành chính được thừa nhận làm khuôn mẫu cho vụ việc tương tự về sau."}, {"id": 52, "chapter": 2, "level": "Trung bình", "q": "Năng lực pháp luật của cá nhân xuất hiện khi nào và chấm dứt khi nào?", "options": ["Xuất hiện khi đạt đủ 18 tuổi và chấm dứt khi chết.", "Xuất hiện khi có quyết định của Tòa án và chấm dứt khi hết thời hạn.", "Xuất hiện kể từ khi người đó được sinh ra và chấm dứt khi người đó chết.", "Xuất hiện khi có khả năng nhận thức và chấm dứt khi bị hạn chế NLHVDS."], "ans": 2, "exp": "Theo Điều 16 Bộ luật Dân sự 2015, năng lực pháp luật dân sự của cá nhân có từ khi người đó sinh ra và chấm dứt khi người đó chết."}, {"id": 53, "chapter": 2, "level": "Trung bình", "q": "Căn cứ vào tính chất của các biện pháp xử lý đối với chủ thể vi phạm pháp luật, Trách nhiệm pháp lý được phân thành mấy loại?", "options": ["2 loại: Trách nhiệm dân sự và trách nhiệm hình sự.", "3 loại: Trách nhiệm hình sự, trách nhiệm hành chính, trách nhiệm dân sự.", "4 loại: Trách nhiệm hình sự, trách nhiệm hành chính, trách nhiệm dân sự, trách nhiệm kỷ luật.", "5 loại: Hình sự, hành chính, dân sự, kỷ luật và chính trị."], "ans": 2, "exp": "Tương ứng với 4 loại vi phạm pháp luật, có 4 loại trách nhiệm pháp lý: Hình sự, Hành chính, Dân sự và Kỷ luật."}, {"id": 54, "chapter": 3, "level": "Trung bình", "q": "Về mặt hình thức thể hiện, Hiến pháp có thể chia thành những loại nào?", "options": ["Hiến pháp cộng hòa và Hiến pháp quân chủ.", "Hiến pháp đơn nhất và Hiến pháp liên bang.", "Hiến pháp thành văn và Hiến pháp bất thành văn.", "Hiến pháp nguyên tắc và Hiến pháp chi tiết."], "ans": 2, "exp": "Căn cứ vào hình thức thể hiện, Hiến pháp chia thành Hiến pháp thành văn (như Việt Nam, Mỹ) và Hiến pháp bất thành văn (như Anh, New Zealand)."}, {"id": 55, "chapter": 3, "level": "Trung bình", "q": "Tài sản công thuộc sở hữu toàn dân do chủ thể nào đại diện chủ sở hữu và thống nhất quản lý theo Hiến pháp 2013?", "options": ["Chính phủ.", "Quốc hội.", "Nhà nước.", "Mặt trận Tổ quốc Việt Nam."], "ans": 2, "exp": "Điều 53 Hiến pháp 2013 quy định: Đất đai, tài nguyên... là tài sản công thuộc sở hữu toàn dân do Nhà nước đại diện chủ sở hữu và thống nhất quản lý."}, {"id": 56, "chapter": 3, "level": "Trung bình", "q": "Nguyên tắc tổ chức bộ máy nhà nước theo Hiến pháp 2013 là:", "options": ["Quyền lực nhà nước tập trung vào Chính phủ.", "Quyền lực nhà nước là phân lập rõ ràng giữa lập pháp, hành pháp, tư pháp.", "Quyền lực nhà nước là thống nhất, có sự phân công, phối hợp, kiểm soát giữa các cơ quan nhà nước trong việc thực hiện các quyền lập pháp, hành pháp, tư pháp.", "Quyền lực nhà nước thuộc về Đảng Cộng sản Việt Nam."], "ans": 2, "exp": "Khoản 3 Điều 2 Hiến pháp 2013: Quyền lực nhà nước là thống nhất, có sự phân công, phối hợp, kiểm soát giữa các cơ quan nhà nước trong việc thực hiện các quyền lập pháp, hành pháp, tư pháp."}, {"id": 57, "chapter": 3, "level": "Trung bình", "q": "Quyền con người được hiểu là những đảm bảo pháp lý toàn cầu có tác dụng bảo vệ các cá nhân và các nhóm chống lại những hành động hoặc sự bỏ mặc mà làm tổn hại đến:", "options": ["Lợi ích kinh tế và văn hóa.", "Lợi ích của giai cấp công nhân.", "Quyền lực tối cao của Nhà nước.", "Nhân phẩm những sự được phép và sự tự do cơ bản của con người."], "ans": 3, "exp": "Theo định nghĩa của Văn phòng Cao ủy Liên hợp quốc về quyền con người (OHCHR), quyền con người bảo vệ chống lại hành động/sự bỏ mặc làm tổn hại đến nhân phẩm, những sự được phép và tự do cơ bản của con người."}, {"id": 58, "chapter": 3, "level": "Trung bình", "q": "Về bản chất, Quyền công dân và Quyền con người khác nhau như thế nào?", "options": ["Quyền công dân là tự nhiên, vốn có; Quyền con người được quốc gia xác định.", "Cả hai đều được Nhà nước ban phát.", "Quyền con người thể hiện mối quan hệ giữa cá nhân với cộng đồng nhân loại; Quyền công dân thể hiện mối quan hệ giữa cá nhân với quốc gia.", "Quyền công dân không thể tước bỏ; Quyền con người có thể bị thay đổi theo thời gian."], "ans": 2, "exp": "Quyền con người gắn với tư cách thành viên của cộng đồng nhân loại; quyền công dân gắn với tư cách pháp lý (quốc tịch) của cá nhân đối với một quốc gia nhất định."}, {"id": 59, "chapter": 3, "level": "Trung bình", "q": "Quyền con người, quyền công dân có thể bị hạn chế trong trường hợp đặc biệt vì những lý do nào?", "options": ["Lý do kinh tế quốc gia, lợi ích cá nhân.", "Lý do xã hội, văn hóa truyền thống dân tộc.", "Lý do quốc phòng, an ninh quốc gia, trật tự, an toàn xã hội, đạo đức xã hội, sức khỏe cộng đồng.", "Lý do bảo vệ lợi ích của giai cấp công nhân."], "ans": 2, "exp": "Khoản 2 Điều 14 Hiến pháp 2013: Quyền con người, quyền công dân chỉ có thể bị hạn chế theo quy định của luật trong trường hợp cần thiết vì lý do quốc phòng, an ninh quốc gia, trật tự, an toàn xã hội, đạo đức xã hội, sức khỏe của cộng đồng."}, {"id": 60, "chapter": 3, "level": "Trung bình", "q": "Nghĩa vụ nào sau đây là nghĩa vụ cơ bản của công dân được quy định trong Hiến pháp?", "options": ["Nghĩa vụ học tập.", "Nghĩa vụ nộp thuế.", "Nghĩa vụ bảo vệ Tổ quốc.", "Tất cả các nghĩa vụ trên."], "ans": 3, "exp": "Hiến pháp 2013 quy định công dân có nghĩa vụ học tập (Điều 39), bảo vệ Tổ quốc (Điều 45) và nộp thuế theo luật định (Điều 47)."}, {"id": 61, "chapter": 3, "level": "Trung bình", "q": "Đặc trưng nào sau đây là của nhóm quyền kinh tế, xã hội và văn hóa?", "options": ["Gắn liền với phạm trù tự do cá nhân nhằm hạn chế sự lạm quyền của nhà nước.", "Là những quyền thụ động, không phụ thuộc vào nguồn lực vật chất.", "Nội dung luôn có sự thay đổi phù hợp với sự phát triển của kinh tế, xã hội.", "Là các quyền có tính chất liên kết chặt chẽ với nhân thân của cá nhân."], "ans": 2, "exp": "Nhóm quyền kinh tế, xã hội và văn hóa (thế hệ quyền thứ hai) phụ thuộc nhiều vào nguồn lực vật chất và thay đổi phù hợp với trình độ phát triển kinh tế - xã hội của từng quốc gia."}, {"id": 62, "chapter": 3, "level": "Trung bình", "q": "Trách nhiệm nào sau đây là trách nhiệm của nhà nước trong việc bảo vệ quyền con người?", "options": ["Ban hành các kế hoạch phát triển kinh tế - xã hội.", "Xây dựng và củng cố công trình hạ tầng kỹ thuật.", "Thiết lập các cơ chế và thiết chế để phát hiện vi phạm và bảo vệ quyền con người (thanh tra, kiểm tra, khiếu nại, tố cáo).", "Tuyên bố cam kết thực hiện trách nhiệm tôn trọng quyền con người."], "ans": 2, "exp": "Nghĩa vụ bảo vệ (Protect) đòi hỏi Nhà nước thiết lập hệ thống cơ quan và cơ chế (tòa án, thanh tra, kiểm tra, giải quyết khiếu nại, tố cáo) để ngăn ngừa và xử lý hành vi xâm phạm quyền."}, {"id": 63, "chapter": 4, "level": "Trung bình", "q": "Khách thể của quan hệ pháp luật hành chính là gì?", "options": ["Tài sản, lợi ích vật chất.", "Lợi ích tinh thần của cá nhân.", "Quyền và nghĩa vụ của các chủ thể.", "Những trật tự quản lý Nhà nước trong mọi lĩnh vực đời sống xã hội."], "ans": 3, "exp": "Khách thể của quan hệ pháp luật hành chính là trật tự quản lý hành chính nhà nước trong các lĩnh vực của đời sống xã hội."}, {"id": 64, "chapter": 4, "level": "Trung bình", "q": "Nguyên tắc nào sau đây là một nguyên tắc xử phạt vi phạm hành chính?", "options": ["Việc xử phạt VPHC được tiến hành không công khai.", "Việc xử phạt VPHC không cần căn cứ vào tính chất, mức độ vi phạm.", "Mọi VPHC phải được phát hiện, ngăn chặn kịp thời và phải bị xử lý nghiêm minh.", "Người bị xử phạt có trách nhiệm chứng minh mình không vi phạm hành chính."], "ans": 2, "exp": "Điểm a Khoản 1 Điều 3 Luật Xử lý vi phạm hành chính 2012 quy định: Mọi vi phạm hành chính phải được phát hiện, ngăn chặn kịp thời và phải bị xử lý nghiêm minh."}, {"id": 65, "chapter": 4, "level": "Trung bình", "q": "Đối với cùng một hành vi vi phạm hành chính, mức phạt tiền đối với tổ chức bằng bao nhiêu lần mức phạt tiền đối với cá nhân?", "options": ["1 lần.", "02 lần.", "3 lần.", "4 lần."], "ans": 1, "exp": "Theo Khoản 1 Điều 23 Luật XLVPHC 2012 (sửa đổi 2020), đối với cùng một hành vi vi phạm hành chính thì mức phạt tiền đối với tổ chức bằng 02 lần mức phạt tiền đối với cá nhân."}, {"id": 66, "chapter": 4, "level": "Trung bình", "q": "Hình thức xử phạt vi phạm hành chính nào sau đây là hình thức xử phạt chính (trong các lựa chọn dưới đây)?", "options": ["Đình chỉ hoạt động có thời hạn.", "Tịch thu tang vật.", "Tước quyền sử dụng giấy phép.", "Cảnh cáo."], "ans": 3, "exp": "Cảnh cáo và Phạt tiền luôn được áp dụng là hình thức xử phạt chính; các hình thức còn lại có thể là chính hoặc bổ sung."}, {"id": 67, "chapter": 4, "level": "Trung bình", "q": "Hành vi nào sau đây là hành vi tham nhũng trong khu vực nhà nước?", "options": ["Đưa hối lộ.", "Môi giới hối lộ.", "Giả mạo trong công tác vì vụ lợi.", "Lợi dụng việc phản ánh để vu khống."], "ans": 2, "exp": "Theo Điểm đ Khoản 1 Điều 2 Luật Phòng, chống tham nhũng 2018, 'Giả mạo trong công tác vì vụ lợi' là một trong 12 hành vi tham nhũng trong khu vực nhà nước."}, {"id": 68, "chapter": 4, "level": "Trung bình", "q": "Hành vi nào sau đây là hành vi bị nghiêm cấm trong pháp luật phòng chống tham nhũng?", "options": ["Cung cấp thông tin về hành vi tham nhũng.", "Lựa chọn cán bộ quản lý.", "Ban hành văn bản quy phạm pháp luật.", "Tiết lộ thông tin về người phản ánh, báo cáo, tố cáo, tố giác, báo tin, cung cấp thông tin về hành vi tham nhũng."], "ans": 3, "exp": "Khoản 3 Điều 8 Luật PCTN 2018 nghiêm cấm hành vi đe dọa, trả thù, trù dập, tiết lộ thông tin về người phản ánh, báo cáo, tố cáo hành vi tham nhũng."}, {"id": 69, "chapter": 4, "level": "Trung bình", "q": "Thời hiệu khởi kiện đối với quyết định hành chính, hành vi hành chính, quyết định kỷ luật buộc thôi việc là bao lâu?", "options": ["30 ngày.", "60 ngày.", "90 ngày.", "01 năm."], "ans": 3, "exp": "Điểm a Khoản 2 Điều 116 Luật Tố tụng hành chính 2015 quy định thời hiệu khởi kiện là 01 năm kể từ ngày nhận được hoặc biết được quyết định/hành vi."}, {"id": 70, "chapter": 4, "level": "Trung bình", "q": "Trường hợp vì sự kiện bất khả kháng hoặc trở ngại khách quan khác làm cho người khởi kiện không khởi kiện được trong thời hạn quy định, thì thời gian có sự kiện bất khả kháng hoặc trở ngại khách quan khác được tính vào thời hiệu khởi kiện không?", "options": ["Có tính vào thời hiệu khởi kiện.", "Không tính vào thời hiệu khởi kiện.", "Tùy thuộc vào quyết định của Tòa án.", "Tùy thuộc vào loại sự kiện bất khả kháng."], "ans": 1, "exp": "Theo Khoản 4 Điều 116 Luật TTHC 2015, thời gian có sự kiện bất khả kháng hoặc trở ngại khách quan khác không tính vào thời hiệu khởi kiện."}, {"id": 71, "chapter": 1, "level": "Khó", "q": "Theo học thuyết Mác – Lê nin, kết quả trực tiếp của các lần phân công lao động xã hội là gì?", "options": ["Sự xuất hiện của nhà nước.", "Sự hình thành các tổ chức chính trị.", "Chế độ tư hữu ra đời và xã hội phân chia giai cấp.", "Sự phát triển mạnh mẽ của kinh tế."], "ans": 2, "exp": "Các lần phân công lao động xã hội làm năng suất tăng, xuất hiện sản phẩm dư thừa → dẫn đến chế độ tư hữu ra đời và xã hội phân chia thành các giai cấp đối kháng."}, {"id": 72, "chapter": 1, "level": "Khó", "q": "Chủ quyền đối nội của nhà nước là gì?", "options": ["Việc nhà nước đặt ra các quy tắc xử sự chung cho xã hội.", "Khả năng sử dụng sức mạnh vũ lực thể hiện bằng lực lượng vũ trang.", "Thực hiện quyền lực của nhà nước với những công việc bên ngoài của quốc gia đó.", "Thực hiện quyền lực nhà nước đối với những công việc bên trong của nhà nước đó."], "ans": 3, "exp": "Chủ quyền đối nội là quyền tối cao của nhà nước trong việc quyết định và thực hiện các công việc nội bộ bên trong quốc gia."}, {"id": 73, "chapter": 1, "level": "Khó", "q": "Chức năng của nhà nước được quy định bởi các yếu tố nào?", "options": ["Hình thức chính thể và hình thức cấu trúc nhà nước.", "Nguồn gốc và đặc trưng cơ bản của nhà nước.", "Cơ sở kinh tế, cơ cấu giai cấp và bản chất của nhà nước đó.", "Hệ thống chính trị và bộ máy nhà nước."], "ans": 2, "exp": "Chức năng nhà nước xuất phát từ và được quy định bởi cơ sở kinh tế, cơ cấu giai cấp và bản chất của nhà nước đó."}, {"id": 74, "chapter": 1, "level": "Khó", "q": "Hình thức chính thể Quân chủ hạn chế (Quân chủ lập hiến) được đặc trưng bởi điều gì?", "options": ["Quyền lực tối cao của nhà nước tập trung toàn bộ vào người đứng đầu nhà nước theo nguyên tắc thừa kế.", "Người đứng đầu nhà nước có quyền lực vô hạn.", "Quyền lực nhà nước được thực hiện bởi những cơ quan đại diện được bầu ra.", "Quyền lực nhà nước được phân chia cho các cơ quan nhà nước khác."], "ans": 3, "exp": "Trong chính thể quân chủ hạn chế (quân chủ lập hiến), quyền lực của nhà vua bị hạn chế bởi Hiến pháp và được phân chia cho các cơ quan nhà nước khác (Nghị viện, Chính phủ...)."}, {"id": 75, "chapter": 1, "level": "Khó", "q": "Nguyên tắc tổ chức và vận hành quyền lực nhà nước phổ biến ở Việt Nam (theo tài liệu về hình thức nhà nước) là nguyên tắc nào?", "options": ["Nguyên tắc phân quyền (lập pháp, hành pháp, tư pháp).", "Nguyên tắc quyền lực nhà nước thống nhất, có sự phân công, phối hợp, kiểm soát.", "Nguyên tắc tập quyền, không phân quyền giữa các nhánh quyền lập pháp, hành pháp, tư pháp.", "Nguyên tắc phân tán quyền lực."], "ans": 1, "exp": "Việt Nam áp dụng nguyên tắc tập quyền XHCN: quyền lực nhà nước là thống nhất, có sự phân công, phối hợp và kiểm soát giữa các cơ quan thực hiện quyền lập pháp, hành pháp, tư pháp."}, {"id": 76, "chapter": 1, "level": "Khó", "q": "Vị trí pháp lý của Chính phủ nước Cộng hòa xã hội chủ nghĩa Việt Nam là gì?", "options": ["Cơ quan quyền lực nhà nước cao nhất.", "Cơ quan đại biểu cao nhất của nhân dân.", "Cơ quan hành chính nhà nước cao nhất và là cơ quan chấp hành của Quốc hội.", "Cơ quan thực hiện quyền tư pháp."], "ans": 2, "exp": "Theo Điều 94 Hiến pháp 2013, Chính phủ là cơ quan hành chính nhà nước cao nhất của nước CHXHCN Việt Nam, thực hiện quyền hành pháp, là cơ quan chấp hành của Quốc hội."}, {"id": 77, "chapter": 1, "level": "Khó", "q": "Nhóm cơ quan nào sau đây là cơ quan hiến định độc lập mới xuất hiện trong cơ cấu tổ chức bộ máy nhà nước Việt Nam kể từ Hiến pháp năm 2013?", "options": ["Tòa án nhân dân và Viện kiểm sát nhân dân.", "Chủ tịch nước và Chính phủ.", "Hội đồng bầu cử quốc gia và Kiểm toán nhà nước.", "Quốc hội và Hội đồng nhân dân các cấp."], "ans": 2, "exp": "Hiến pháp 2013 lần đầu tiên bổ sung Chương X quy định về hai thiết chế hiến định độc lập là Hội đồng bầu cử quốc gia và Kiểm toán nhà nước."}, {"id": 78, "chapter": 2, "level": "Khó", "q": "Tính phổ biến của pháp luật thể hiện ở khía cạnh nào?", "options": ["Là những chuẩn mực ứng xử, là thước đo hành vi con người.", "Nội dung phải rõ ràng, cụ thể, chính xác.", "Được nhà nước thừa nhận và bảo đảm thực hiện.", "Áp dụng đối với mọi cá nhân, tổ chức không phân biệt đối xử (thuộc phạm vi điều chỉnh của PL và ở trong điều kiện hoàn cảnh mà PL đã dự liệu)."], "ans": 3, "exp": "Tính quy phạm phổ biến có nghĩa là pháp luật có giá trị bắt buộc chung đối với mọi cá nhân, tổ chức nằm trong phạm vi điều chỉnh và điều kiện đã dự liệu."}, {"id": 79, "chapter": 2, "level": "Khó", "q": "Bộ phận Quy định của quy phạm pháp luật thông tin cho chủ thể biết những loại hành vi nào?", "options": ["Hành vi phải thực hiện.", "Hành vi không được thực hiện, bị cấm.", "Hành vi có thể lựa chọn thực hiện.", "Cả A, B và C đều đúng."], "ans": 3, "exp": "Bộ phận Quy định nêu lên quy tắc xử sự: hành vi bắt buộc phải làm, hành vi bị cấm không được làm, hoặc hành vi được phép lựa chọn thực hiện."}, {"id": 80, "chapter": 2, "level": "Khó", "q": "Bộ phận nào của quy phạm pháp luật nêu lên biện pháp trách nhiệm pháp lý mà nhà nước dự kiến áp dụng đối với chủ thể khi có hành vi không thực hiện đúng yêu cầu của nhà nước?", "options": ["Giả định.", "Quy định.", "Chế tài.", "Khách thể."], "ans": 2, "exp": "Chế tài là bộ phận dự kiến những biện pháp tác động bất lợi (trách nhiệm pháp lý) mà nhà nước sẽ áp dụng đối với chủ thể vi phạm quy định."}, {"id": 81, "chapter": 2, "level": "Khó", "q": "Khái niệm \"Năng lực pháp luật của pháp nhân phát sinh từ thời điểm được CQNN có thẩm quyền thành lập hoặc cho phép thành lập; nếu PN phải đăng ký hoạt động thì NLPL dân sự của pháp nhân phát sinh từ thời điểm ghi vào sổ đăng ký\" là nội dung về:", "options": ["Năng lực hành vi của pháp nhân.", "Năng lực pháp luật của pháp nhân.", "Năng lực chịu trách nhiệm pháp lý của pháp nhân.", "Năng lực chủ thể của pháp nhân."], "ans": 1, "exp": "Đây là nội dung Khoản 2 Điều 86 Bộ luật Dân sự 2015 quy định về thời điểm phát sinh năng lực pháp luật dân sự của pháp nhân."}, {"id": 82, "chapter": 2, "level": "Khó", "q": "Hình thức thực hiện pháp luật nào là việc chủ thể bằng hành vi hành động tích cực, chủ động thực hiện điều pháp luật yêu cầu?", "options": ["Tuân thủ pháp luật.", "Sử dụng pháp luật.", "Áp dụng pháp luật.", "Thi hành pháp luật."], "ans": 3, "exp": "Thi hành pháp luật là việc chủ thể thực hiện nghĩa vụ pháp lý bằng hành động tích cực (khác với Tuân thủ pháp luật là kiềm chế không làm điều cấm)."}, {"id": 83, "chapter": 2, "level": "Khó", "q": "Năng lực hành vi dân sự của cá nhân phụ thuộc vào yếu tố nào?", "options": ["Năng lực pháp luật của cá nhân.", "Độ tuổi, khả năng nhận thức và làm chủ hành vi của cá nhân.", "Ý chí và sự lựa chọn của người đại diện.", "Quyết định của Tòa án."], "ans": 1, "exp": "Năng lực hành vi dân sự của cá nhân phụ thuộc vào độ tuổi, tình trạng sức khỏe tâm thần (khả năng nhận thức và làm chủ hành vi)."}, {"id": 84, "chapter": 2, "level": "Khó", "q": "Giao dịch dân sự nào sau đây người từ đủ sáu tuổi đến chưa đủ mười lăm tuổi có thể tự mình xác lập mà không cần người đại diện theo pháp luật đồng ý?", "options": ["Giao dịch liên quan đến bất động sản.", "Giao dịch về thừa kế.", "Giao dịch dân sự phục vụ nhu cầu sinh hoạt hàng ngày phù hợp với lứa tuổi.", "Giao dịch cần phải có sự đăng ký."], "ans": 2, "exp": "Theo Khoản 3 Điều 21 BLDS 2015, người từ đủ 6 tuổi đến chưa đủ 15 tuổi tự mình xác lập, thực hiện giao dịch dân sự phục vụ nhu cầu sinh hoạt hàng ngày phù hợp với lứa tuổi."}, {"id": 85, "chapter": 2, "level": "Khó", "q": "Hậu quả pháp lý đối với người nghiện ma túy/chất kích thích khác dẫn đến phá tán tài sản (người bị Tòa án tuyên bố hạn chế NLHVDS) là gì?", "options": ["Mọi giao dịch dân sự do người đại diện theo pháp luật thực hiện.", "Giao dịch dân sự liên quan đến tài sản do người đại diện theo pháp luật đồng ý (trừ nhu cầu sinh hoạt hàng ngày).", "Tự mình tham gia vào tất cả các giao dịch dân sự.", "Giao dịch dân sự do người giám hộ thực hiện trong phạm vi Tòa án quy định."], "ans": 1, "exp": "Theo Khoản 2 Điều 24 BLDS 2015, giao dịch dân sự liên quan đến tài sản của người bị hạn chế NLHVDS phải có sự đồng ý của người đại diện theo pháp luật, trừ giao dịch phục vụ nhu cầu sinh hoạt hàng ngày."}, {"id": 86, "chapter": 3, "level": "Khó", "q": "Đối tượng điều chỉnh của Hiến pháp là gì?", "options": ["Các quan hệ xã hội phát sinh trong quá trình quản lý hành chính nhà nước.", "Quan hệ giữa người lao động và người sử dụng lao động.", "Quan hệ kinh tế, tài sản giữa các chủ thể.", "Những mối quan hệ xã hội cơ bản nhất và quan trọng nhất trong các lĩnh vực khác nhau của đời sống xã hội và nhà nước."], "ans": 3, "exp": "Đối tượng điều chỉnh của Luật Hiến pháp là những quan hệ xã hội cơ bản và quan trọng nhất gắn với việc xác định chế độ chính trị, kinh tế, văn hóa, quyền con người và tổ chức bộ máy nhà nước."}, {"id": 87, "chapter": 3, "level": "Khó", "q": "Phương pháp điều chỉnh của Luật Hiến pháp bao gồm những phương pháp nào?", "options": ["Phương pháp thỏa thuận, Phương pháp tự định đoạt.", "Phương pháp mệnh lệnh hành chính.", "Phương pháp xác lập nguyên tắc chung, Phương pháp trao quyền, Phương pháp bắt buộc, Phương pháp cấm.", "Phương pháp thương lượng, Phương pháp hòa giải."], "ans": 2, "exp": "Luật Hiến pháp sử dụng 4 phương pháp điều chỉnh đặc thù: xác lập nguyên tắc chung, trao quyền, bắt buộc và cấm."}, {"id": 88, "chapter": 3, "level": "Khó", "q": "Theo vị trí pháp lý của Hiến pháp, văn bản pháp luật nào phải phù hợp với nội dung và tinh thần của Hiến pháp, không được mâu thuẫn với Hiến pháp?", "options": ["Các luật do Quốc hội ban hành.", "Các Nghị quyết của Chính phủ.", "Các Quyết định của Thủ tướng Chính phủ.", "Các văn bản pháp luật khác."], "ans": 3, "exp": "Theo Khoản 1 Điều 119 Hiến pháp 2013, Hiến pháp là luật cơ bản của nước CHXHCN Việt Nam, có hiệu lực pháp lý cao nhất; mọi văn bản pháp luật khác phải phù hợp với Hiến pháp."}, {"id": 89, "chapter": 3, "level": "Khó", "q": "Chế độ chính trị là tổng thể các nguyên tắc, quy phạm của luật hiến pháp để xác lập và điều chỉnh các vấn đề về chính thể và chủ quyền quốc gia, về bản chất và mục đích của nhà nước, về tổ chức và thực hiện quyền lực nhà nước và quyền lực nhân dân, về tổ chức và hoạt động của:", "options": ["Chế độ kinh tế.", "Hệ thống chính trị.", "Tổ chức xã hội.", "Bộ máy hành chính."], "ans": 1, "exp": "Chế độ chính trị điều chỉnh các vấn đề nền tảng về chính thể, chủ quyền, bản chất nhà nước, quyền lực nhân dân và tổ chức, hoạt động của hệ thống chính trị."}, {"id": 90, "chapter": 3, "level": "Khó", "q": "Về nguồn gốc, quyền con người và quyền công dân khác nhau như thế nào?", "options": ["Quyền con người xuất phát từ các quyền tự nhiên; Quyền công dân do kinh tế quy định.", "Quyền con người là tự nhiên, bẩm sinh, vốn có; Quyền công dân được các quốc gia xác định bằng pháp luật.", "Cả hai đều xuất phát từ các quyền tự nhiên.", "Cả hai đều được quy định trong Hiến pháp."], "ans": 1, "exp": "Quyền con người có nguồn gốc tự nhiên, bẩm sinh, vốn có của mỗi người; còn quyền công dân do mỗi quốc gia xác định và ghi nhận trong Hiến pháp, pháp luật của nước đó."}, {"id": 91, "chapter": 3, "level": "Khó", "q": "Tư tưởng nào dưới đây là của Marcus Tullius Cicero (106-43 TCN)?", "options": ["Khẳng định quyền tự do tư tưởng.", "Con người sinh ra vốn dĩ là ác.", "Luật tự nhiên là phổ quát.", "Dân là tối quan trọng, tiếp đó là xã tắc."], "ans": 2, "exp": "Cicero (triết gia, luật gia La Mã cổ đại) nổi tiếng với học thuyết cho rằng Luật tự nhiên là phổ quát, bất biến và áp dụng chung cho toàn thể nhân loại."}, {"id": 92, "chapter": 3, "level": "Khó", "q": "Quyền nào sau đây là quyền thụ động, ít bị ảnh hưởng bởi trình độ phát triển kinh tế của quốc gia, thường được hình thành sớm hơn so với các quyền khác?", "options": ["Quyền kinh tế, xã hội, văn hóa.", "Quyền được học tập.", "Quyền có việc làm.", "Quyền dân sự, chính trị."], "ans": 3, "exp": "Nhóm quyền dân sự, chính trị (thế hệ quyền thứ nhất) mang tính 'thụ động' (đòi hỏi Nhà nước kiềm chế, không can thiệp trái luật), ít phụ thuộc điều kiện kinh tế và xuất hiện sớm trong lịch sử."}, {"id": 93, "chapter": 3, "level": "Khó", "q": "Theo quan điểm của Đảng Cộng sản Việt Nam về quyền con người, quyền con người luôn luôn gắn với lịch sử, truyền thống và phụ thuộc vào yếu tố nào sau đây?", "options": ["Sự lãnh đạo của Nhà nước.", "Trình độ phát triển kinh tế, văn hóa của đất nước.", "Sự đồng thuận của cộng đồng quốc tế.", "Sự thống trị của giai cấp."], "ans": 1, "exp": "Quan điểm của Đảng khẳng định quyền con người vừa mang tính phổ biến, vừa gắn với lịch sử, truyền thống và phụ thuộc vào trình độ phát triển kinh tế, văn hóa của mỗi đất nước."}, {"id": 94, "chapter": 4, "level": "Khó", "q": "Phương pháp điều chỉnh của Luật Hành chính là phương pháp mệnh lệnh hành chính, được hình thành từ quan hệ nào?", "options": ["Quan hệ \"bình đẳng - tự nguyện\".", "Quan hệ \"hợp tác - giám sát\".", "Quan hệ \"quyền uy - phục tùng\".", "Quan hệ \"lãnh đạo - chấp hành\"."], "ans": 2, "exp": "Phương pháp mệnh lệnh hành chính bắt nguồn từ quan hệ 'quyền uy - phục tùng' (sự bất bình đẳng về ý chí giữa bên quản lý và bên bị quản lý)."}, {"id": 95, "chapter": 4, "level": "Khó", "q": "Đặc điểm nào sau đây là đặc điểm của Quan hệ pháp luật hành chính (QHPLHC)?", "options": ["Quyền và nghĩa vụ của các bên tham gia luôn bình đẳng như nhau.", "QHPLHC luôn cần sự thỏa thuận của cả hai bên để phát sinh.", "Tranh chấp trong QHPLHC được giải quyết theo trình tự tố tụng dân sự.", "Trong QHPLHC bao giờ cũng có ít nhất một chủ thể mang quyền lực nhà nước, nhân danh Nhà nước."], "ans": 3, "exp": "Đặc điểm cơ bản của QHPLHC là bao giờ cũng có ít nhất một bên chủ thể mang quyền lực nhà nước, nhân danh Nhà nước để thực hiện chức năng quản lý hành chính."}, {"id": 96, "chapter": 4, "level": "Khó", "q": "Biện pháp nào sau đây thuộc nhóm các biện pháp xử lý hành chính được áp dụng đối với cá nhân vi phạm pháp luật về an ninh, trật tự nhưng chưa đến mức phải xử lý hình sự?", "options": ["Phạt tiền.", "Tịch thu tang vật.", "Cảnh cáo.", "Giáo dục tại xã phường, thị trấn."], "ans": 3, "exp": "Giáo dục tại xã, phường, thị trấn là một trong 4 biện pháp xử lý hành chính (cùng đưa vào trường giáo dưỡng, cơ sở giáo dục bắt buộc, cơ sở cai nghiện bắt buộc); 3 phương án kia là hình thức xử phạt VPHC."}, {"id": 97, "chapter": 4, "level": "Khó", "q": "Thời hiệu khởi kiện vụ án hành chính là gì?", "options": ["Là thời hạn mà Tòa án phải thụ lý vụ án.", "Là thời hạn mà cá nhân, cơ quan, tổ chức được quyền khởi kiện để yêu cầu tòa án giải quyết vụ án hành chính bảo vệ quyền và lợi ích hợp pháp bị xâm phạm.", "Là thời hạn để giải quyết khiếu nại hành chính.", "Là thời hạn để thi hành bản án, quyết định hành chính."], "ans": 1, "exp": "Khoản 1 Điều 116 Luật TTHC 2015: Thời hiệu khởi kiện vụ án hành chính là thời hạn mà cơ quan, tổ chức, cá nhân được quyền khởi kiện để yêu cầu Tòa án giải quyết vụ án hành chính bảo vệ quyền và lợi ích hợp pháp bị xâm phạm; nếu thời hạn đó kết thúc thì mất quyền khởi kiện."}, {"id": 98, "chapter": 4, "level": "Khó", "q": "Thời hiệu khởi kiện đối với quyết định giải quyết khiếu nại về quyết định xử lý vụ việc cạnh tranh là bao lâu, kể từ ngày nhận được quyết định giải quyết khiếu nại?", "options": ["15 ngày.", "30 ngày.", "45 ngày.", "60 ngày."], "ans": 1, "exp": "Theo Điểm b Khoản 2 Điều 116 Luật TTHC 2015, thời hiệu khởi kiện đối với quyết định giải quyết khiếu nại về quyết định xử lý vụ việc cạnh tranh là 30 ngày."}, {"id": 99, "chapter": 4, "level": "Khó", "q": "Vụ việc khiếu kiện hành chính nào sau đây không thuộc thẩm quyền giải quyết của Tòa án theo quy định tại Điều 30 Luật TTHC?", "options": ["Khiếu kiện Quyết định kỷ luật buộc thôi việc công chức giữ chức vụ từ Tổng Cục trưởng trở xuống.", "Khiếu kiện danh sách cử tri.", "Khiếu kiện Quyết định hành chính thuộc phạm vi bí mật nhà nước trong lĩnh vực quốc phòng, an ninh, ngoại giao.", "Khiếu kiện quyết định giải quyết khiếu nại trong hoạt động kiểm toán nhà nước."], "ans": 2, "exp": "Theo Điểm a Khoản 1 Điều 30 Luật TTHC 2015, quyết định hành chính, hành vi hành chính thuộc phạm vi bí mật nhà nước trong các lĩnh vực quốc phòng, an ninh, ngoại giao không thuộc thẩm quyền giải quyết của Tòa án."}, {"id": 100, "chapter": 4, "level": "Khó", "q": "Thời hiệu khởi kiện đối với danh sách cử tri bầu cử đại biểu Quốc hội, HĐND được tính đến trước ngày bầu cử bao nhiêu ngày?", "options": ["15 ngày.", "10 ngày.", "05 ngày.", "03 ngày."], "ans": 2, "exp": "Theo Điểm c Khoản 2 Điều 116 Luật TTHC 2015, thời hiệu khởi kiện đối với danh sách cử tri được tính từ ngày nhận được thông báo kết quả giải quyết khiếu nại đến trước ngày bầu cử 05 ngày."}];
+
+    const LETTERS = ["A", "B", "C", "D"];
+    let quizData = [];
+    let filteredData = [];
+    let userAnswers = {}; // key: original question id -> chosen shuffled option index
+    let submitted = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeOptionText(text) {
+      // Tránh lỗi tham chiếu A, B, C khi đảo thứ tự đáp án
+      return text
+        .replace(/Cả A, B và C đều đúng\.?/gi, "Tất cả các phương án trên đều đúng.")
+        .replace(/Tất cả các nghĩa vụ trên\.?/gi, "Tất cả các nghĩa vụ nêu trên.");
+    }
+
+    function buildShuffledQuiz() {
+      const shuffledQs = shuffleArray(RAW_QUESTIONS);
+      quizData = shuffledQs.map((item) => {
+        const indexedOptions = item.options.map((optText, idx) => ({
+          text: normalizeOptionText(optText),
+          isCorrect: idx === item.ans
+        }));
+        const shuffledOpts = shuffleArray(indexedOptions);
+        const newAnsIndex = shuffledOpts.findIndex((o) => o.isCorrect);
+        return {
+          ...item,
+          shuffledOptions: shuffledOpts.map((o) => o.text),
+          shuffledAns: newAnsIndex
+        };
+      });
+    }
+
+    function applyFilters() {
+      const chap = document.getElementById("filter-chapter").value;
+      const lvl = document.getElementById("filter-level").value;
+
+      filteredData = quizData.filter((q) => {
+        const matchChap = chap === "all" || String(q.chapter) === chap;
+        const matchLvl = lvl === "all" || q.level === lvl;
+        return matchChap && matchLvl;
+      });
+
+      renderQuiz();
+      updateStats();
+    }
+
+    function toggleMode() {
+      renderQuiz();
+      updateStats();
+    }
+
+    function selectOption(qId, optIdx) {
+      const instant = document.getElementById("instant-mode").checked;
+      if (submitted) return;
+      if (instant && userAnswers[qId] !== undefined) return;
+
+      userAnswers[qId] = optIdx;
+      updateSingleQuestionUI(qId);
+      updateStats();
+    }
+
+    function updateSingleQuestionUI(qId) {
+      const q = filteredData.find((item) => item.id === qId);
+      if (!q) return;
+
+      const instant = document.getElementById("instant-mode").checked;
+      const reveal = instant || submitted;
+      const chosen = userAnswers[qId];
+
+      const card = document.getElementById(`q-card-${qId}`);
+      const navBtn = document.getElementById(`nav-btn-${qId}`);
+      if (!card) return;
+
+      card.classList.remove("answered-correct", "answered-wrong");
+      if (navBtn) navBtn.className = "nav-item";
+
+      const optBtns = card.querySelectorAll(".option-btn");
+      optBtns.forEach((btn, idx) => {
+        btn.classList.remove("selected", "correct", "wrong");
+        btn.disabled = reveal && (chosen !== undefined || submitted);
+
+        if (chosen !== undefined) {
+          if (reveal) {
+            if (idx === q.shuffledAns) {
+              btn.classList.add("correct");
+            } else if (idx === chosen) {
+              btn.classList.add("wrong");
+            }
+          } else if (idx === chosen) {
+            btn.classList.add("selected");
+          }
+        } else if (submitted && idx === q.shuffledAns) {
+          btn.classList.add("correct");
+        }
+      });
+
+      const expBox = document.getElementById(`exp-${qId}`);
+      if (expBox) {
+        if (reveal && (chosen !== undefined || submitted)) {
+          expBox.classList.add("visible");
+        } else {
+          expBox.classList.remove("visible");
+        }
+      }
+
+      if (chosen !== undefined) {
+        if (reveal) {
+          const isRight = chosen === q.shuffledAns;
+          card.classList.add(isRight ? "answered-correct" : "answered-wrong");
+          if (navBtn) navBtn.classList.add(isRight ? "done-correct" : "done-wrong");
+        } else {
+          if (navBtn) navBtn.classList.add("done-selected");
+        }
+      } else if (submitted) {
+        card.classList.add("answered-wrong");
+        if (navBtn) navBtn.classList.add("done-wrong");
+      }
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("questions-container");
+      const navGrid = document.getElementById("nav-grid");
+      document.getElementById("nav-count").textContent = `${filteredData.length} câu`;
+
+      container.innerHTML = "";
+      navGrid.innerHTML = "";
+
+      filteredData.forEach((q, index) => {
+        const displayNum = index + 1;
+        const levelClass =
+          q.level === "Dễ" ? "level-easy" : q.level === "Trung bình" ? "level-med" : "level-hard";
+
+        const card = document.createElement("article");
+        card.className = "q-card";
+        card.id = `q-card-${q.id}`;
+
+        const optionsHtml = q.shuffledOptions
+          .map(
+            (opt, oIdx) => `
+            <button type="button" class="option-btn" onclick="selectOption(${q.id}, ${oIdx})">
+              <span class="opt-letter">${LETTERS[oIdx]}</span>
+              <span>${opt}</span>
+            </button>
+          `
+          )
+          .join("");
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-number">Câu ${displayNum}</span>
+            <div class="q-badges">
+              <span class="badge">Chương ${q.chapter}</span>
+              <span class="badge ${levelClass}">${q.level}</span>
+              <span class="badge" title="Số thứ tự trong đề gốc">Gốc #${q.id}</span>
+            </div>
+          </div>
+          <div class="q-text">${q.q}</div>
+          <div class="options-grid">${optionsHtml}</div>
+          <div class="explanation" id="exp-${q.id}">
+            <strong>Đáp án đúng: ${LETTERS[q.shuffledAns]}.</strong> ${q.exp}
+          </div>
+        `;
+        container.appendChild(card);
+
+        const navBtn = document.createElement("button");
+        navBtn.type = "button";
+        navBtn.className = "nav-item";
+        navBtn.id = `nav-btn-${q.id}`;
+        navBtn.textContent = displayNum;
+        navBtn.onclick = () => {
+          document.getElementById(`q-card-${q.id}`).scrollIntoView({ behavior: "smooth" });
+        };
+        navGrid.appendChild(navBtn);
+
+        updateSingleQuestionUI(q.id);
+      });
+    }
+
+    function updateStats() {
+      const instant = document.getElementById("instant-mode").checked;
+      const reveal = instant || submitted;
+
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+
+      filteredData.forEach((q) => {
+        const chosen = userAnswers[q.id];
+        if (chosen !== undefined) {
+          answered++;
+          if (reveal) {
+            if (chosen === q.shuffledAns) correct++;
+            else wrong++;
+          }
+        }
+      });
+
+      const total = filteredData.length;
+      const score = total > 0 ? ((correct / total) * 10).toFixed(2) : "0.00";
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-answered").textContent = answered;
+      document.getElementById("stat-correct").textContent = reveal ? correct : "-";
+      document.getElementById("stat-wrong").textContent = reveal ? wrong : "-";
+      document.getElementById("stat-score").textContent = reveal ? score : "-";
+    }
+
+    function submitAll() {
+      submitted = true;
+      filteredData.forEach((q) => updateSingleQuestionUI(q.id));
+      updateStats();
+
+      let correct = 0;
+      filteredData.forEach((q) => {
+        if (userAnswers[q.id] === q.shuffledAns) correct++;
+      });
+      const total = filteredData.length;
+      const score = total > 0 ? ((correct / total) * 10).toFixed(2) : "0.00";
+
+      const banner = document.getElementById("result-banner");
+      document.getElementById("result-title").textContent = `Hoàn thành: ${correct}/${total} câu đúng — Điểm số: ${score}/10`;
+      document.getElementById("result-desc").textContent =
+        "Toàn bộ đáp án đúng và giải thích chi tiết đã được mở khóa bên dưới từng câu hỏi.";
+      banner.classList.add("visible");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetAnswersOnly() {
+      userAnswers = {};
+      submitted = false;
+      document.getElementById("result-banner").classList.remove("visible");
+      renderQuiz();
+      updateStats();
+    }
+
+    function reshuffleAll() {
+      userAnswers = {};
+      submitted = false;
+      document.getElementById("result-banner").classList.remove("visible");
+      buildShuffledQuiz();
+      applyFilters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Khởi tạo lần đầu
+    buildShuffledQuiz();
+    applyFilters();
+  </script>
+</body>
+</html>
